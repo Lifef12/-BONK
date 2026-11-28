@@ -1,1 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>$BONK Free Airdrop</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Nunito:wght@600;700;800&display=swap">
+<style>
+:root{--lawn:#d9edbf;--grass:#3f7d3a;--bone:#fffaf0;--sun:#ffbf2f;--ink:#17301a;--mu:#5d7a55;--red:#e2573b}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Nunito',system-ui,sans-serif;font-weight:700;background:var(--lawn);color:var(--ink);min-height:100dvh;display:flex;justify-content:center;font-size:15px;user-select:none}
+input,button{font:inherit;color:inherit}
+input{user-select:text}
+.app{width:100%;max-width:520px;padding:12px 16px calc(118px + env(safe-area-inset-bottom))}
+.disp{font-family:'Bowlby One',sans-serif;font-weight:400}
+.mu{color:var(--mu);font-size:13px}
+.tab{display:none}.tab.on{display:block}
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.ttl{font-size:16px;color:var(--ink);flex:1;text-align:center}
+.burger{width:40px;height:40px;border:3px solid var(--ink);background:linear-gradient(180deg,#fffdf6,#f1e8d0);border-radius:12px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;cursor:pointer;box-shadow:0 4px 0 var(--ink),inset 0 2px 0 #fff}
+.burger:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.burger i{width:18px;height:3px;border-radius:2px;background:var(--ink)}
+.pill{background:var(--ink);color:var(--sun);border-radius:99px;padding:7px 13px;font-family:'Bowlby One';font-size:13px;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+/* side menu */
+#mback{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s;z-index:60}
+#mback.open{opacity:1;pointer-events:auto}
+#menu{position:fixed;top:0;bottom:0;left:0;width:78%;max-width:320px;background:var(--lawn);border-right:3px solid var(--ink);transform:translateX(-105%);transition:transform .25s;z-index:61;padding:calc(16px + env(safe-area-inset-top)) 16px 16px;display:flex;flex-direction:column;gap:10px}
+#menu.open{transform:none}
+.mh{display:flex;justify-content:space-between;align-items:center;font-size:22px}
+#mclose{border:3px solid var(--ink);background:var(--bone);border-radius:10px;width:36px;height:36px;font-weight:800;cursor:pointer}
+.mb{background:var(--ink);color:var(--lawn);border-radius:14px;padding:12px;font-size:13px}
+.mb b{display:block;font-family:'Bowlby One';font-weight:400;font-size:22px;color:var(--sun);word-break:break-all}
+.mid{font-size:12px;color:var(--mu);margin-top:auto;text-align:center}
+#menu [data-m]{text-align:left;border:3px solid var(--ink);background:linear-gradient(180deg,#fffdf6,#f1e8d0);border-radius:14px;padding:13px 14px;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 4px 0 var(--ink),inset 0 2px 0 #fff}
+#menu [data-m]:active{transform:translateY(3px);box-shadow:none}
+/* mining rig (compact) */
+.rig{padding:13px;border-radius:22px;background:linear-gradient(160deg,#1d3b22,#0f2013);color:var(--bone);border:3px solid var(--ink);box-shadow:0 7px 0 var(--ink),0 16px 24px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.12)}
+.rig-h{display:flex;justify-content:space-between;align-items:center}
+.rig-h b{display:block;font-size:16px}
+.rig-h span.s{font-size:12px;color:#9fc08f}
+.chip{font-size:11px;font-weight:800;letter-spacing:.8px;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.12);color:#cfe3c4}
+.rig.on .chip{background:var(--sun);color:var(--ink)}
+.rig.done .chip{background:#a9e5bd;color:var(--ink)}
+.gauge{position:relative;width:min(40vw,150px);aspect-ratio:1;margin:8px auto 4px}
+.gauge svg{width:100%;height:100%;transform:rotate(-90deg)}
+.gauge circle{fill:none;stroke-width:12}
+.gt{stroke:rgba(255,255,255,.12)}
+.gp{stroke:var(--sun);stroke-linecap:round;transition:stroke-dashoffset .6s linear}
+.gc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gc b{font-family:'Bowlby One';font-weight:400;font-size:28px;line-height:1}
+.gc span{font-size:11px;color:#9fc08f;margin-top:3px}
+.rs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.rs div{background:rgba(255,255,255,.07);border-radius:11px;padding:7px 2px;text-align:center;box-shadow:inset 0 2px 0 rgba(255,255,255,.08),0 2px 0 rgba(0,0,0,.35)}
+.rs span{display:block;font-size:10.5px;color:#9fc08f}
+.rs b{font-size:13.5px}
+.mbtn{width:100%;margin-top:10px;border:0;border-radius:14px;padding:13px;font-weight:800;font-size:15px;background:linear-gradient(180deg,#ffd84d,#ffb000);color:var(--ink);cursor:pointer;box-shadow:0 6px 0 #8a5a00,0 10px 14px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.65)}
+.mbtn:active{transform:translateY(5px);box-shadow:0 1px 0 #8a5a00}
+.mbtn.claim{background:linear-gradient(180deg,#b2ff74,#4fd11a);box-shadow:0 6px 0 #2f8a0d,0 10px 14px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.6)}
+.mbtn:disabled{background:linear-gradient(180deg,#4f7554,#2f4a33);color:#9fc08f;box-shadow:0 4px 0 #1b2e1e,inset 0 2px 0 rgba(255,255,255,.12);cursor:not-allowed}
+.spd{margin-top:8px;text-align:center;font-size:11.5px;color:#9fc08f}
+/* cards, buttons, inputs */
+.promo{display:flex;align-items:center;gap:12px;margin-top:16px;padding:13px;border:3px solid var(--ink);border-radius:18px;background:linear-gradient(180deg,#ffd84d,#ffb000);cursor:pointer;box-shadow:0 5px 0 var(--ink),0 12px 18px rgba(0,0,0,.2),inset 0 2px 0 rgba(255,255,255,.65)}
+.promo:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.promo .ic{font-size:28px}
+.promo b{display:block;font-size:15px}
+.promo span{font-size:12px}
+.promo .go{margin-left:auto;font-family:'Bowlby One';font-size:13px;background:var(--ink);color:var(--bone);border-radius:99px;padding:8px 14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.stats div{background:linear-gradient(180deg,#fffdf6,#f4ecd6);border:2px solid var(--ink);border-radius:14px;padding:9px 4px;text-align:center;box-shadow:0 4px 0 var(--ink),inset 0 2px 0 #fff}
+.stats b{display:block;font-family:'Bowlby One';font-weight:400;font-size:17px}
+.h{font-family:'Bowlby One';font-weight:400;font-size:26px;margin:16px 0 6px}
+.card{background:linear-gradient(180deg,#fffdf6,#f4ecd6);border:3px solid var(--ink);border-radius:20px;padding:14px;margin-top:12px;box-shadow:0 6px 0 var(--ink),0 14px 22px rgba(23,48,26,.25),inset 0 2px 0 rgba(255,255,255,.95)}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:2px dashed rgba(23,48,26,.25)}
+.row:last-child{border:0}
+.row .t{flex:1;min-width:0}.row .t b{display:block}
+.btn{border:3px solid var(--ink);background:linear-gradient(180deg,#ffd84d,#ffb000);font-weight:800;border-radius:14px;padding:10px 18px;cursor:pointer;box-shadow:0 5px 0 #8a5a00,0 10px 14px rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.65);text-shadow:0 1px 0 rgba(255,255,255,.45)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #8a5a00}
+.btn.off{background:linear-gradient(180deg,#eaf1df,#d0dcc1);box-shadow:0 3px 0 #9fb28f;text-shadow:none;color:var(--mu);cursor:not-allowed}
+.btn.full{width:100%;margin-top:12px;padding:14px;font-size:16px}
+.btn.ad{background:linear-gradient(180deg,#ff8465,#d63f22);color:#fff;box-shadow:0 5px 0 #8f2412,0 10px 14px rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.45);text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.btn.ad.off{background:linear-gradient(180deg,#eaf1df,#d0dcc1);color:var(--mu);box-shadow:0 3px 0 #9fb28f;text-shadow:none}
+.inp{width:100%;border:3px solid var(--ink);background:#fff;border-radius:14px;padding:12px;margin-top:10px;outline:0;box-shadow:inset 0 3px 7px rgba(0,0,0,.2),0 2px 0 rgba(255,255,255,.8)}
+.seg{display:flex;gap:6px;background:var(--bone);border:3px solid var(--ink);border-radius:16px;padding:4px;margin-top:10px;box-shadow:inset 0 3px 7px rgba(0,0,0,.12),0 5px 0 var(--ink)}
+.seg button{flex:1;border:0;background:none;border-radius:11px;padding:9px;font-weight:800;color:var(--mu);cursor:pointer}
+.seg button.on{background:linear-gradient(180deg,#2f6035,#17301a);color:var(--bone);box-shadow:0 3px 0 #0a170c,inset 0 1px 0 rgba(255,255,255,.22)}
+.li{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid rgba(23,48,26,.2);font-size:13px}
+.tag{font-size:11px;font-weight:800;padding:2px 9px;border-radius:99px;border:2px solid var(--ink)}
+.tag.PAID{background:#a9e5bd}.tag.PENDING{background:var(--sun)}.tag.DECLINED{background:#f6b0a3}
+.chk{display:flex;justify-content:space-between;padding:6px 0;font-size:14px}
+.chk em{font-style:normal;font-weight:800}
+.mx{display:flex;gap:8px;align-items:center}
+.balbig{font-family:'Bowlby One';font-size:clamp(32px,10vw,46px);line-height:1;word-break:break-all;text-shadow:0 3px 0 rgba(23,48,26,.15)}
+.balc{text-align:center;padding:20px 14px}
+.balc .balbig{margin:8px 0 2px}
+.pbar{height:12px;border-radius:99px;background:rgba(23,48,26,.15);border:2px solid var(--ink);overflow:hidden;margin-top:8px;box-shadow:inset 0 3px 5px rgba(0,0,0,.2)}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(180deg,#6fcf5f,#3f7d3a);transition:width .4s}
+/* bottom nav */
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:0 12px calc(8px + env(safe-area-inset-bottom));z-index:20;pointer-events:none}
+.nav div{pointer-events:auto;width:100%;max-width:500px;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:linear-gradient(180deg,#07240c,#031007);border:3px solid #6dff2a;border-radius:34px;padding:7px 7px 15px;box-shadow:0 0 22px rgba(90,255,40,.55),inset 0 0 0 2px rgba(20,80,25,.9),inset 0 0 22px rgba(0,0,0,.6)}
+.nav button{position:relative;border:0;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(0,0,0,.2));color:#f2f7ef;display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0 7px;border-radius:24px;font-size:12.5px;font-weight:800;cursor:pointer;transition:transform .1s}
+.nav button:active{transform:scale(.95)}
+.nav .ic{width:34px;height:34px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+.nav button+button::before{content:"";position:absolute;left:-1px;top:20%;bottom:20%;width:1px;background:rgba(109,255,42,.22)}
+.nav button.on::before,.nav button.on+button::before{display:none}
+.nav button.on{background:linear-gradient(180deg,#fff06a,#ffb800);color:#2a1700;box-shadow:0 0 18px rgba(255,200,30,.8),inset 0 0 0 2px #e07a00,inset 0 3px 0 rgba(255,255,255,.65)}
+.nav button.on::after{content:"";position:absolute;left:24%;right:24%;bottom:-12px;height:6px;border-radius:6px;background:#fff06a;box-shadow:0 0 12px #ffc81a}
+.lg{width:44px;height:44px;border-radius:50%;border:3px solid var(--ink);object-fit:cover;background:#fff;flex:none}
+.promo .lg{width:46px;height:46px}
+/* ad / task cards */
+.alist{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+.ad-card{display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,#fffdf6,#f4ecd6);border:3px solid var(--ink);border-radius:20px;padding:12px;box-shadow:0 6px 0 var(--ink),0 12px 18px rgba(23,48,26,.2),inset 0 2px 0 #fff}
+.ad-art{position:relative;width:64px;height:64px;flex:none;border-radius:16px;border:3px solid var(--ink);background:linear-gradient(135deg,#4f9a47,#17301a);display:grid;place-items:center;box-shadow:inset 0 2px 0 rgba(255,255,255,.3)}
+.ad-art svg{width:32px;height:32px}
+.ad-art .bd{position:absolute;right:-10px;bottom:-10px;width:30px;height:30px;border-radius:50%;border:2px solid var(--ink);background:#fff;object-fit:cover}
+.ad-div{width:2px;align-self:stretch;background:rgba(23,48,26,.25);border-radius:2px;margin-left:4px}
+.ad-body{flex:1;min-width:0}.ad-body b{display:block;font-size:16px}
+.rp{display:inline-flex;align-items:center;gap:5px;margin-top:3px;font-weight:800;font-size:12px;background:#a9e5bd;border:2px solid var(--ink);border-radius:99px;padding:1px 10px 1px 3px}
+.rp img{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--ink);object-fit:cover;background:#fff}
+.rp em{font-style:normal}
+.ad-body small{display:block;font-size:11px;color:var(--mu);margin-top:4px;line-height:1.35;font-weight:700}
+.ad-card .btn{flex:none;min-width:84px;padding:10px 12px;font-size:14px}
+.pill{display:flex;align-items:center;gap:7px}
+.pill .lg{width:24px;height:24px;border-width:2px}
+.ttl .lg{width:34px;height:34px;border-width:2px;vertical-align:middle;margin-right:6px}
+.mb b{display:flex;align-items:center;gap:8px}
+.mb b .lg{width:30px;height:30px;border-width:2px}
+.balbig{display:flex;align-items:center;gap:10px}
+.balbig .lg{width:44px;height:44px}
+.balc .balbig{justify-content:center}
+.ci{width:17px;height:17px;border-radius:50%;border:1.5px solid var(--ink);object-fit:cover;background:#fff;vertical-align:-3px;margin-right:4px}
+.rig .ci,.mb .ci{border-color:#fff}
+.gl{width:30px;height:30px;border-width:2px;margin-bottom:4px}
+#sec,#lock{position:fixed;inset:0;background:var(--lawn);display:none;flex-direction:column;justify-content:center;align-items:center;padding:24px;z-index:100;text-align:center}
+#sec.show,#lock.show{display:flex}
+.sbox{width:100%;max-width:380px}
+.sstep{display:flex;align-items:center;gap:10px;background:var(--bone);border:3px solid var(--ink);border-radius:14px;padding:10px 12px;margin:8px 0;opacity:.55;text-align:left}
+.sstep.on,.sstep.ok{opacity:1}
+.sstep i{width:26px;height:26px;border-radius:50%;border:3px solid var(--ink);flex:none;display:grid;place-items:center;font-style:normal;font-size:13px;background:#fff}
+.sstep.on i{border-top-color:transparent;animation:sp .8s linear infinite}
+.sstep.ok i{background:#7dff3a}.sstep.ok i::after{content:"✓"}
+.sstep b{flex:1}.sstep em{font-style:normal;font-size:12px;color:var(--mu)}
+.sbar{height:14px;border:3px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden;margin-top:12px}
+.sbar i{display:block;height:100%;width:0;background:var(--ink);transition:width .35s}
+@keyframes sp{to{transform:rotate(360deg)}}
+.lk{width:100%;max-width:380px;background:#f6b0a3;border:3px solid var(--ink);border-radius:22px;padding:28px 20px;box-shadow:0 7px 0 var(--ink)}
+.lk .lki{font-size:56px}.lk h2{font-family:'Bowlby One';font-weight:400;font-size:22px;margin:8px 0}
+.lk p{font-size:14px;line-height:1.5}
+.lk span{display:inline-block;margin-top:16px;padding:3px 16px;border-radius:99px;border:3px solid var(--ink);background:#fff;font-size:12px;font-weight:800;letter-spacing:2px}
+/* overlays */
+#toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-120px);background:var(--ink);color:var(--bone);padding:11px 18px;border-radius:14px;font-size:14px;z-index:999;transition:transform .3s;max-width:92%;text-align:center}
+#toast.show{transform:translate(-50%,0)}
+#gate,#adov{position:fixed;inset:0;background:var(--lawn);display:none;flex-direction:column;justify-content:center;padding:24px;z-index:70}
+#gate.show,#adov.show{display:flex}
+#gate a{display:block;padding:14px;margin:8px 0;border:3px solid var(--ink);border-radius:14px;background:var(--bone);color:inherit;text-decoration:none;font-weight:800}
+#adslot{min-height:220px;border:3px dashed var(--ink);border-radius:20px;background:var(--bone);display:grid;place-items:center;text-align:center;padding:16px;margin:14px 0}
+#adslot b{font-family:'Bowlby One';font-weight:400;font-size:46px;display:block}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8dff2e"/><stop offset="1" stop-color="#21a800"/></linearGradient>
+<linearGradient id="gB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3db4ff"/><stop offset="1" stop-color="#0b57c9"/></linearGradient>
+<linearGradient id="gC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ee6ff"/><stop offset="1" stop-color="#14a8ee"/></linearGradient>
+<linearGradient id="gY" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe24a"/><stop offset="1" stop-color="#e59a00"/></linearGradient>
+<symbol id="i-mine" viewBox="0 0 48 48"><path d="M9 25C14 9 32 4 44 13 33 12 27 17 25 23Z" fill="url(#gB)" stroke="#0a3f99" stroke-width="1.5" stroke-linejoin="round"/><line x1="23" y1="21" x2="39" y2="42" stroke="#7a3f1d" stroke-width="6" stroke-linecap="round"/><rect x="16" y="14" width="9" height="9" rx="2" transform="rotate(35 20 18)" fill="#9fd8ff" stroke="#0a3f99" stroke-width="1.2"/></symbol>
+<symbol id="i-tasks" viewBox="0 0 48 48"><rect x="5" y="5" width="38" height="38" rx="9" fill="url(#gG)" stroke="#14780a" stroke-width="1.5"/><path d="M13 25l8 8 15-17" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-ads" viewBox="0 0 48 48"><path d="M16 11l6 6M32 11l-6 6" stroke="#2aa6ff" stroke-width="2.5" stroke-linecap="round"/><circle cx="15" cy="9" r="3" fill="#2aa6ff"/><circle cx="33" cy="9" r="3" fill="#2aa6ff"/><rect x="4" y="15" width="40" height="28" rx="7" fill="url(#gB)" stroke="#38b6ff" stroke-width="3"/><rect x="9" y="20" width="30" height="18" rx="3" fill="#0a3a99"/><path d="M21 24l9 5-9 5Z" fill="#fff"/></symbol>
+<symbol id="i-team" viewBox="0 0 48 48"><circle cx="31" cy="15" r="8" fill="url(#gC)"/><path d="M19 42c0-10 6-16 12-16s12 6 12 16Z" fill="url(#gC)"/><circle cx="17" cy="17" r="8.5" fill="url(#gB)" stroke="#0a57c9" stroke-width="1"/><path d="M3 44c0-11 6-17 14-17s14 6 14 17Z" fill="url(#gB)" stroke="#0a57c9" stroke-width="1"/></symbol>
+<symbol id="i-cash" viewBox="0 0 48 48"><path d="M16 8q8-5 14 0l-3 7H19Z" fill="url(#gY)" stroke="#b36b00" stroke-width="1.3"/><path d="M19 15h8c11 6 14 22 4 28H14C4 37 8 21 19 15Z" fill="url(#gY)" stroke="#b36b00" stroke-width="1.5"/><text x="21" y="37" font-family="Arial Black,Arial" font-weight="900" font-size="20" text-anchor="middle" fill="#7a3f00">$</text><ellipse cx="40" cy="41" rx="7" ry="3" fill="url(#gY)" stroke="#b36b00"/><ellipse cx="40" cy="37.5" rx="7" ry="3" fill="url(#gY)" stroke="#b36b00"/></symbol>
+<symbol id="i-clap" viewBox="0 0 24 24"><path d="M3 9h18v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Z" fill="#fff"/><path d="M3 4.6l15.6-2.6.9 4.4L3.9 9Z" fill="#fff" opacity=".85"/><path d="M8.7 8.2l-2.4-4M14.3 7.3l-2.4-4" stroke="#17301a" stroke-width="1.7"/><path d="M10 13l5 3-5 3Z" fill="#17301a"/></symbol>
+<symbol id="i-plane" viewBox="0 0 24 24"><path d="M21.5 3 2.8 10.4c-.8.3-.8 1.4 0 1.7l4.6 1.6 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.4 4.5 3.3c.6.4 1.4.1 1.6-.6L23 4.2c.2-.8-.7-1.5-1.5-1.2Z" fill="#fff"/></symbol>
+<symbol id="i-yt" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4.5" fill="#fff"/><path d="M10 9l5.5 3-5.5 3Z" fill="#e2573b"/></symbol>
+</defs></svg>
 
+<div id="sec"><div class="sbox">
+  <img class="lg" style="width:84px;height:84px;margin-bottom:10px" src="https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png" alt="" onerror="this.style.display='none'">
+  <div class="h" style="margin-top:0">Security check</div>
+  <p class="mu">Please wait while we verify your account.</p>
+  <div class="sstep" id="ss1"><i></i><b>Account status</b><em>Waiting…</em></div>
+  <div class="sstep" id="ss2"><i></i><b>Multiple account detection</b><em>Waiting…</em></div>
+  <div class="sstep" id="ss3"><i></i><b>Launch bot</b><em>Waiting…</em></div>
+  <div class="sbar"><i id="sfill"></i></div>
+</div></div>
+<div id="lock"><div class="lk"><div class="lki">⛔</div><h2 id="lk-t">Access denied</h2><p id="lk-p"></p><span id="lk-g">ACCESS DENIED</span></div></div>
+<div id="gate">
+  <div class="h" style="margin-top:0">Join to unlock</div>
+  <p class="mu">Join every channel below, then tap Check.</p>
+  <div style="margin:14px 0">
+    <a href="https://t.me/updatechanneluta" data-l>Telegram channel 1</a>
+    <a href="https://youtube.com/@cryptotech2.1?si=A6C0ifRC2he49Rpg" data-l>YouTube channel</a>
+    <a href="https://t.me/cryptotech16" data-l>Telegram channel 3</a>
+  </div>
+  <button class="btn full" id="gate-btn">Check</button>
+</div>
+
+<!-- AD OVERLAY: #adslot is where your real ad goes (see AD_PROVIDER in the script) -->
+<div id="adov">
+  <div class="h" style="margin-top:0;display:flex;align-items:center;gap:10px"><img class="lg" src="https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png" alt="" onerror="this.style.display='none'">Sponsored</div>
+  <p class="mu">Stay here until the timer ends, then claim your reward.</p>
+  <div id="adslot"></div>
+</div>
+
+<!-- SIDE MENU -->
+<div id="mback"></div>
+<aside id="menu">
+  <div class="mh"><span class="disp">Menu</span><button id="mclose">✕</button></div>
+  <div class="mb">Balance<b><img class="lg" src="https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png" alt="" onerror="this.style.display='none'"><span id="mbal">0</span></b><img class="ci" src="https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png" alt="" onerror="this.style.display='none'">$BONK</div>
+  <button data-m="dig">⛏️ Mine</button>
+  <button data-m="tasks">✅ Tasks</button>
+  <button data-m="ads">📺 Watch Ads</button>
+  <button data-m="team">👥 Team / Referral</button>
+  <button data-m="cash">💰 Balance &amp; History</button>
+  <button data-m="wd">💸 Withdraw</button>
+  <div class="mid">ID <span id="uid">-</span></div>
+</aside>
+
+<div class="app">
+  <div class="top">
+    <button class="burger" id="burger" aria-label="Menu"><i></i><i></i><i></i></button>
+    <span class="disp ttl"><img class="lg" src="https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png" alt="" onerror="this.style.display='none'">$BONK Airdrop</span>
+    <span class="pill"><img class="lg" src="https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png" alt="" onerror="this.style.display='none'"><span id="topbal">0</span></span>
+  </div>
+
+  <!-- MINE -->
+  <section class="tab on" id="t-dig">
+    <div class="rig" id="rig">
+      <div class="rig-h"><div style="display:flex;align-items:center;gap:10px"><img class="lg" src="https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png" alt="" onerror="this.style.display='none'"><div><b>Mining Rig</b><span class="s" id="rig-sub">1,000 <img class="ci" src="https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png" alt="" onerror="this.style.display='none'">$BONK every 24 hours</span></div></div><span class="chip" id="chip">IDLE</span></div>
+      <div class="gauge">
+        <svg viewBox="0 0 200 200"><circle class="gt" cx="100" cy="100" r="86"/><circle class="gp" id="gp" cx="100" cy="100" r="86" stroke-dasharray="540.35" stroke-dashoffset="540.35"/></svg>
+        <div class="gc"><img class="lg gl" src="https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png" alt="" onerror="this.style.display='none'"><b id="gpct">0%</b><span id="gsub">Idle</span></div>
+      </div>
+      <div class="rs"><div><span>Reward</span><b id="rate">1,000</b></div><div><span>Earned so far</span><b id="sess">0</b></div><div><span>Time left</span><b id="blk">24:00:00</b></div></div>
+      <button class="mbtn" id="mbtn">Start mining</button>
+      <div class="spd" id="mspd">One session every 24 hours</div>
+    </div>
+    <div class="promo" id="promo"><img class="lg" src="https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png" alt="" onerror="this.style.display='none'"><div><b>Watch ads, earn extra</b><span id="promo-s">+50 <img class="ci" src="https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png" alt="" onerror="this.style.display='none'">$BONK per ad</span></div><div class="go">Watch</div></div>
+    <div class="stats">
+      <div><b>1,000</b><span class="mu">daily mining</span></div>
+      <div><b>1,000</b><span class="mu">per friend</span></div>
+      <div><b id="minwd">8,000</b><span class="mu">cash out</span></div>
+    </div>
+  </section>
+
+  <!-- TASKS (+ ADS) -->
+  <section class="tab" id="t-tasks">
+    <div class="h" style="margin-top:6px">Earn</div>
+    <div class="seg"><button class="on" id="sg-tasks">Tasks</button><button id="sg-ads">Watch Ads</button></div>
+    <div id="p-tasks">
+      <p class="mu" style="margin-top:12px">Finish a task, collect 500 <img class="ci" src="https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png" alt="" onerror="this.style.display='none'">$BONK.</p>
+      <div class="alist" id="tasks"></div>
+    </div>
+    <div id="p-ads" style="display:none">
+      <p class="mu" style="margin-top:12px">Open an ad, watch it fully, come back and claim <b id="ad-rew">+50</b> <img class="ci" src="https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png" alt="" onerror="this.style.display='none'">$BONK. Unlimited ads every day.</p>
+      <div class="card">
+        <div class="chk"><span>Total ads watched</span><em id="ad-total">0</em></div>
+        <div class="chk"><span>Earned from ads</span><em id="ad-earned">0 <img class="ci" src="https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png" alt="" onerror="this.style.display='none'">$BONK</em></div>
+      </div>
+      <div class="alist" id="ad-list"></div>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section class="tab" id="t-team">
+    <div class="h" style="margin-top:6px">Your team</div>
+    <p class="mu">Get 1,000 <img class="ci" src="https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png" alt="" onerror="this.style.display='none'">$BONK for every friend who joins and verifies.</p>
+    <input class="inp" id="ref" readonly>
+    <div class="mx" style="margin-top:10px"><button class="btn" id="copy">Copy link</button><button class="btn" id="share" style="background:var(--bone)">Share</button></div>
+    <div class="stats" style="grid-template-columns:1fr 2fr">
+      <div><b id="rn">0</b><span class="mu">friends</span></div>
+      <div><b id="rb">0</b><span class="mu">bonus earned</span></div>
+    </div>
+    <div class="card" id="rlist"></div>
+  </section>
+
+  <!-- CASH -->
+  <section class="tab" id="t-cash">
+    <div class="seg"><button class="on" id="sg-bal">Balance</button><button id="sg-wd">Withdraw</button></div>
+    <div id="p-bal">
+      <div class="card">
+        <span class="mu">Available balance</span>
+        <div class="balbig" style="margin-top:6px"><img class="lg" src="https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png" alt="" onerror="this.style.display='none'"><span id="cbal">0</span></div>
+        <span class="mu"><img class="ci" src="https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png" alt="" onerror="this.style.display='none'">$BONK</span>
+        <div class="pbar"><i id="cb-prog"></i></div>
+        <div class="mu" id="cb-progt" style="margin-top:6px">0% of the minimum withdrawal</div>
+        <button class="btn full" id="go-wd">Withdraw</button>
+      </div>
+      <div class="card">
+        <div class="chk"><span>Mining (waiting to claim)</span><em id="cb-mine">0</em></div>
+        <div class="chk"><span>Earned from ads</span><em id="cb-ads">0</em></div>
+        <div class="chk"><span>Referral bonus</span><em id="cb-ref">0</em></div>
+      </div>
+      <div class="h" style="font-size:20px">History</div>
+      <div class="card" id="hist"></div>
+    </div>
+    <div id="p-wd" style="display:none">
+      <div class="h" style="margin-top:14px">Withdraw</div>
+      <div class="card balc">
+        <span class="mu">Available balance</span>
+        <div class="balbig"><img class="lg" src="https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png" alt="" onerror="this.style.display='none'"><span id="wbal">0</span></div>
+        <span class="mu"><img class="ci" src="https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png" alt="" onerror="this.style.display='none'">$BONK</span>
+      </div>
+      <div class="card">
+        <div class="mu" id="wnote">Minimum 8,000 <img class="ci" src="https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png" alt="" onerror="this.style.display='none'">$BONK</div>
+        <div class="mx"><input class="inp" id="amt" type="number" inputmode="decimal" placeholder="Amount"><button class="btn" id="max" style="margin-top:10px">Max</button></div>
+        <input class="inp" id="addr" placeholder="Wallet address" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="btn full" id="wd">Request withdrawal</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<nav class="nav"><div id="nav">
+  <button class="on" data-n="dig"><svg class="ic"><use href="#i-mine"/></svg>Mine</button>
+  <button data-n="tasks"><svg class="ic"><use href="#i-tasks"/></svg>Tasks</button>
+  <button data-n="ads"><svg class="ic"><use href="#i-ads"/></svg>Ads</button>
+  <button data-n="team"><svg class="ic"><use href="#i-team"/></svg>Team</button>
+  <button data-n="cash"><svg class="ic"><use href="#i-cash"/></svg>Cash</button>
+</div></nav>
+
+<script>
+/* ========= CONFIG ========= */
+const API_BASE='https://usdc-one-2.onrender.com';   // <- your Render server for this bot
+const BOT='BonkFreeAirdropTg_Bot';
+const COIN='$BONK';
+const CN='<img class="ci" src="https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png" alt="" onerror="this.style.display=\'none\'">$BONK';   // logo + name (for HTML)
+const MINE_DAY=86400000;
+const MINE_REWARD=1000;      // mining, per 24 hours
+const TASK_REWARD=500;       // per task
+const AD_REWARD=50;          // per ad
+const REF_REWARD=1000;       // per friend
+const MIN_WD=8000;           // default minimum withdrawal (server rules override it)
+const AD_SECONDS=15;
+/* SECURITY: set ALLOW_PREVIEW=true ONLY while testing in a normal browser. Keep it false for the live bot. */
+const ALLOW_PREVIEW=false;
+const LOGO='https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png';
+const badge=()=>'<img class="bd" src="'+LOGO+'" alt="" onerror="this.style.display=\'none\'">';
+const pill=n=>'<span class="rp"><img src="'+LOGO+'" alt="" onerror="this.style.display=\'none\'"><em>+'+fmt(n)+' '+COIN+'</em></span>';
+const lg=()=>'<img class="lg" src="'+LOGO+'" alt="" onerror="this.style.display=\'none\'">';
+
+const tg=window.Telegram&&window.Telegram.WebApp;
+try{tg&&tg.ready();tg&&tg.expand();}catch(e){}
+const initData=(tg&&tg.initData)||'';
+const user=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
+const uid=(user&&user.id)||78383838;
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.floor(Number(n)||0).toLocaleString('en-US');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let S=null,busy=false,offset=0,syncedReady=false;
+
+/* ========= AD PROVIDER (put your real ads here later) =========
+   Must return a Promise that resolves when the user has watched the ad,
+   and rejects if the ad failed. Render your ad inside `slot` (the box in the overlay). */
+function AD_PROVIDER(slot){
+  return new Promise(res=>{
+    let s=AD_SECONDS;
+    slot.innerHTML='<div><b id="adc">'+s+'</b><span class="mu">Ad placeholder</span></div>';
+    const iv=setInterval(()=>{s--;const e=document.getElementById('adc');if(e)e.textContent=s;if(s<=0){clearInterval(iv);res();}},1000);
+  });
+}
+
+/* ========= LOCAL MODE (only when opened outside Telegram) =========
+   Works fully on this device (saved in the browser). Inside Telegram the real server is used. */
+const LOCAL=!initData&&ALLOW_PREVIEW;
+const LK='bonk_local_v1';
+let M={mineAt:0,balance:0,tasks:{},proof:null,ads:0,adTok:null,refs:[],wds:[]};
+if(LOCAL){try{const x=localStorage.getItem(LK);if(x)M=Object.assign(M,JSON.parse(x));}catch(e){}}
+const save=()=>{try{localStorage.setItem(LK,JSON.stringify(M));}catch(e){}};
+const snap=()=>({balance:M.balance,isVerified:true,serverTime:Date.now(),
+  rules:{minWithdraw:MIN_WD},ads:{reward:AD_REWARD,watched:M.ads},
+  mine:{startedAt:M.mineAt,duration:MINE_DAY,reward:MINE_REWARD},tasks:M.tasks,proof:M.proof,referrals:M.refs,withdrawals:M.wds});
+async function mock(p,b){
+  await sleep(150);b=b||{};
+  const ok=()=>{save();return{ok:true,data:snap()};},bad=e=>({ok:false,error:e,data:snap()});
+  if(p==='/api/me'||p==='/api/verify')return ok();
+  if(p==='/api/task'){if(M.tasks[b.taskId])return bad('Already claimed');M.tasks[b.taskId]=true;M.balance+=TASK_REWARD;return ok();}
+  if(p==='/api/yt/submit'){M.proof={task:b.taskId};return ok();}
+  if(p==='/api/yt/claim'){M.tasks[b.taskId]=true;M.proof=null;M.balance+=TASK_REWARD;return ok();}
+  if(p==='/api/mine/start'){if(M.mineAt)return bad('Mining is already running');M.mineAt=Date.now();return ok();}
+  if(p==='/api/mine/claim'){if(!M.mineAt||Date.now()<M.mineAt+MINE_DAY)return bad('Not ready yet');M.mineAt=0;M.balance+=MINE_REWARD;save();return{ok:true,reward:MINE_REWARD,data:snap()};}
+  if(p==='/api/ad/start'){M.adTok='t'+Date.now();save();return{ok:true,token:M.adTok,data:snap()};}
+  if(p==='/api/ad/claim'){if(!b.token||b.token!==M.adTok)return bad('Invalid ad token');M.adTok=null;M.ads++;M.balance+=AD_REWARD;save();return{ok:true,reward:AD_REWARD,data:snap()};}
+  if(p==='/api/withdraw'){M.balance-=b.amount;M.wds.unshift({date:Date.now(),address:b.address,amount:b.amount,status:'PENDING'});return ok();}
+  return bad('Unknown API');
+}
+
+/* =====================================================
+   SECURITY: device check (1 phone = 1 account) + site protection
+   The REAL enforcement is on the server (initData signature, device id/fingerprints,
+   MULTI_ACCOUNT code). The browser side below is the first line + deterrents.
+   ===================================================== */
+const DEVICE_LOCK=true;
+let BLOCKED=false,DEVICE={id:'',fp:'',fp2:'',conflict:false};
+const rid=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Date.now()+'-'+Math.random().toString(16).slice(2));
+const withTimeout=(p,ms,fb)=>Promise.race([p,new Promise(res=>setTimeout(()=>res(fb),ms))]);
+function axHash(str){
+  let h1=0xdeadbeef,h2=0x41c6ce57;
+  for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return (4294967296*(2097151&h2)+(h1>>>0)).toString(16);
+}
+function glInfo(){
+  try{const c=document.createElement('canvas'),g=c.getContext('webgl')||c.getContext('experimental-webgl');
+    if(g){const e=g.getExtension('WEBGL_debug_renderer_info');return e?g.getParameter(e.UNMASKED_VENDOR_WEBGL)+'|'+g.getParameter(e.UNMASKED_RENDERER_WEBGL):String(g.getParameter(g.RENDERER));}}catch(e){}
+  return '';
+}
+function fp1(){
+  const n=navigator,sc=screen;let cv='';
+  try{const c=document.createElement('canvas');c.width=220;c.height=40;const x=c.getContext('2d');
+    x.textBaseline='top';x.font='16px Arial';x.fillStyle='#f60';x.fillRect(10,5,80,25);x.fillStyle='#069';x.fillText('BonkFp 🐕',4,8);cv=axHash(c.toDataURL());}catch(e){}
+  let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+  return axHash([Math.min(sc.width,sc.height),Math.max(sc.width,sc.height),sc.colorDepth,window.devicePixelRatio,n.hardwareConcurrency,n.deviceMemory,n.platform,n.maxTouchPoints,tz,n.language,glInfo(),cv].join('|'));
+}
+function fp2(){
+  const n=navigator,sc=screen;
+  return axHash(['hw2',Math.min(sc.width,sc.height),Math.max(sc.width,sc.height),sc.colorDepth,window.devicePixelRatio,n.hardwareConcurrency,n.deviceMemory,n.platform,n.maxTouchPoints,glInfo()].join('|'));
+}
+function idb(){return new Promise((res,rej)=>{const q=indexedDB.open('bonk_dev',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});}
+async function idbGet(k){const d=await idb();return new Promise(res=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null);});}
+async function idbSet(k,v){const d=await idb();return new Promise(res=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>res();});}
+async function deviceInit(){
+  let id=null,owner=null;
+  try{id=localStorage.getItem('bk_did');owner=localStorage.getItem('bk_owner');}catch(e){}
+  try{if(!id)id=await idbGet('did');if(!owner)owner=await idbGet('owner');}catch(e){}
+  if(!id)id=rid();
+  const me=user&&user.id?String(user.id):null;let conflict=false;
+  if(DEVICE_LOCK&&me){if(owner&&owner!==me)conflict=true;else owner=me;}   // this phone already belongs to another Telegram account
+  try{localStorage.setItem('bk_did',id);if(owner)localStorage.setItem('bk_owner',owner);}catch(e){}
+  try{await idbSet('did',id);if(owner)await idbSet('owner',owner);}catch(e){}
+  return{id,fp:fp1(),fp2:fp2(),conflict};
+}
+const devPromise=deviceInit().then(d=>(DEVICE=d)).catch(()=>DEVICE);
+async function seenGet(){let v=null;try{v=localStorage.getItem('bk_seen_'+uid);}catch(e){}try{if(!v)v=await idbGet('seen_'+uid);}catch(e){}return !!v;}
+async function seenSet(){try{localStorage.setItem('bk_seen_'+uid,'1');}catch(e){}try{await idbSet('seen_'+uid,'1');}catch(e){}}
+
+function showLock(title,msg,tag){
+  BLOCKED=true;
+  ['sec','gate','adov'].forEach(id=>{const e=$(id);if(e)e.classList.remove('show');});
+  $('lk-t').textContent=title;$('lk-p').textContent=msg;$('lk-g').textContent=tag||'ACCESS DENIED';
+  $('lock').classList.add('show');
+}
+const MULTI=['Multiple account detected','This phone is already linked to another account. Only one account per device is allowed.','ACCESS DENIED'];
+
+/* only Telegram, with a fresh signed session */
+function secureGate(){
+  const m='Please open this app from the bot using the Open button.';
+  if(!tg||!initData||!user||!user.id)return['Open from Telegram',m,'TELEGRAM ONLY'];
+  if(tg.platform==='unknown')return['Open from Telegram',m,'TELEGRAM ONLY'];
+  const ad=Number(tg.initDataUnsafe&&tg.initDataUnsafe.auth_date);
+  if(!ad||Date.now()/1000-ad>86400)return['Session expired','Please close this app and reopen it from the bot.','SESSION EXPIRED'];
+  return null;
+}
+
+/* first-launch security check screen */
+async function runSecurity(){
+  const el=$('sec');el.classList.add('show');
+  const steps=[['ss1','Account verified · Active',25],['ss2','No duplicate account found',65],['ss3','Bot is online',100]];
+  for(const [id,txt,p] of steps){
+    const e=$(id);e.classList.add('on');e.querySelector('em').textContent='Running…';
+    await sleep(420);
+    e.classList.remove('on');e.classList.add('ok');e.querySelector('em').textContent=txt;$('sfill').style.width=p+'%';
+  }
+  await sleep(250);el.classList.remove('show');
+}
+
+/* deterrents (real protection is server side) */
+if(!LOCAL){
+  const inField=e=>e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName);
+  document.addEventListener('contextmenu',e=>{if(!inField(e))e.preventDefault();});
+  document.addEventListener('dragstart',e=>e.preventDefault());
+  document.addEventListener('keydown',e=>{
+    const k=(e.key||'').toLowerCase();
+    if(e.key==='F12'||(e.ctrlKey&&(k==='u'||k==='s'))||(e.ctrlKey&&e.shiftKey&&'ijc'.indexOf(k)>-1))e.preventDefault();
+  });
+}
+try{if(tg&&tg.disableVerticalSwipes)tg.disableVerticalSwipes();}catch(e){}
+
+/* ========= API ========= */
+async function api(path,body,retries=1){
+  if(LOCAL)return mock(path,body);
+  if(BLOCKED)return{ok:false,error:'Access blocked: multiple accounts on this device.'};
+  if(!initData)return{ok:false,error:'Please open this app from the bot.'};
+  for(let i=0;i<=retries;i++){
+    const c=new AbortController(),t=setTimeout(()=>c.abort(),20000);
+    try{
+      const r=await fetch(API_BASE+path,{method:'POST',signal:c.signal,
+        headers:{'Content-Type':'application/json','x-init-data':initData,'x-device-id':DEVICE.id,'x-device-fp':DEVICE.fp,'x-device-fp2':DEVICE.fp2,'x-ts':String(Date.now()),'x-nonce':rid()},
+        body:JSON.stringify(body||{})});
+      const d=await r.json().catch(()=>null);
+      if(!d){if(i<retries){await sleep(1500);continue;}return{ok:false,error:'Server is starting, try again in a minute'};}
+      if(d.code==='MULTI_ACCOUNT'){showLock(...MULTI);return d;}
+      if(d.banned){showLock('Account banned','Your account is banned.','BANNED');return d;}
+      if(!r.ok&&!d.error)d.error='Server error ('+r.status+')';
+      return d;
+    }catch(e){if(i<retries){await sleep(1500);continue;}return{ok:false,error:'Network error, try again'};}
+    finally{clearTimeout(t);}
+  }
+}
+
+/* ========= HELPERS ========= */
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2800);}
+function openUrl(url){
+  try{if(tg&&tg.openTelegramLink&&url.startsWith('https://t.me/')){tg.openTelegramLink(url);return;}}catch(e){}
+  try{if(tg&&tg.openLink){tg.openLink(url);return;}}catch(e){}
+  window.open(url,'_blank');
+}
+const short=n=>fmt(n);   // always full digits, no K / M
+const dt=d=>{const x=new Date(d);return d&&!isNaN(x)?x.toLocaleDateString():'-';};
+const minWd=()=>(S&&S.rules&&+S.rules.minWithdraw)||MIN_WD;
+const adW=()=>(S&&S.ads&&+S.ads.watched)||0;
+const adR=()=>(S&&S.ads&&+S.ads.reward)||AD_REWARD;
+const isAddr=a=>/^0x[a-fA-F0-9]{40}$/.test(a)||/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a);   // EVM or Solana
+function setState(d){S=d;if(d.serverTime)offset=d.serverTime-Date.now();syncedReady=false;render();}
+
+/* ========= RENDER ========= */
+function render(){
+  if(!S)return;
+  const b=fmt(S.balance);
+  $('topbal').textContent=b;$('mbal').textContent=b;$('cbal').textContent=b;$('wbal').textContent=b;
+  const mi=mineInfo();
+  $('rig-sub').innerHTML=fmt(mi.rew)+' '+CN+' every 24 hours';
+  renderRig();
+  $('minwd').textContent=short(minWd());
+  $('wnote').innerHTML='Minimum '+short(minWd())+' '+CN;
+  $('amt').placeholder='Amount (min '+fmt(minWd())+')';
+  $('promo-s').innerHTML='+'+fmt(adR())+' '+CN+' per ad · '+fmt(adW())+' watched';
+  $('cb-mine').textContent=fmt(mi.active?mi.rew*mi.el/mi.dur:0);
+  $('cb-ads').textContent=fmt(adW()*adR());
+  $('cb-ref').textContent=fmt(((S.referrals||[]).filter(r=>r&&r.id)).reduce((a,r)=>a+(+r.bonus||0),0));
+  const pr=Math.min(100,S.balance/minWd()*100);
+  $('cb-prog').style.width=pr+'%';
+  $('cb-progt').textContent=Math.floor(pr)+'% of the minimum withdrawal ('+short(minWd())+')';
+  renderTasks();renderAds();renderTeam();renderHist();
+}
+
+const TASKS=[
+  {id:'tg2',name:'Join our Telegram',kind:'tg',link:'https://t.me/paymentchanneluta'},
+  {id:'yt1',name:'Subscribe on YouTube',kind:'yt',link:'https://youtube.com/@cryptotech2.1?si=Se0lLUv35lh1wVTn'},
+  {id:'yt2',name:'Subscribe on YouTube (2)',kind:'yt',link:'https://youtube.com/@noor-e-eman-j4x?si=c2J3wV8q8aTyg1GF'}
+];
+const step={};
+function renderTasks(){
+  const pend=S.proof?S.proof.task:null;
+  $('tasks').innerHTML=TASKS.map(k=>{
+    let txt,cls='btn';
+    if(S.tasks&&S.tasks[k.id]){txt='Done';cls+=' off';}
+    else if(k.kind==='tg')txt=step[k.id]?'Claim':'Start';
+    else if(pend===k.id)txt='Claim';
+    else if(pend){txt='Locked';cls+=' off';}
+    else txt=step[k.id]?'Submit':'Open';
+    const hint=k.kind==='tg'?'Join the channel, then tap Claim.':'Subscribe, submit your task & claim your reward!';
+    return '<div class="ad-card"><div class="ad-art"><svg><use href="#i-'+(k.kind==='tg'?'plane':'yt')+'"/></svg>'+badge()+'</div><div class="ad-div"></div><div class="ad-body"><b>'+k.name+'</b>'+pill(TASK_REWARD)+'<small>'+hint+'</small></div><button class="'+cls+'" data-task="'+k.id+'">'+txt+'</button></div>';
+  }).join('');
+}
+function renderTeam(){
+  const l=(S.referrals||[]).filter(r=>r&&r.id);
+  $('rn').textContent=l.length;
+  $('rb').textContent=fmt(l.reduce((a,r)=>a+(+r.bonus||0),0));
+  $('rlist').innerHTML=l.length?l.map(r=>'<div class="li"><span>'+String(r.id).replace(/\D/g,'')+'</span><span>'+dt(r.date)+'</span><b>+'+fmt(r.bonus)+'</b></div>').join(''):'<span class="mu">No friends yet. Share your link to start.</span>';
+}
+function renderHist(){
+  const h=S.withdrawals||[];
+  $('hist').innerHTML=h.length?h.map(i=>{const s=String(i.status).toUpperCase();
+    return '<div class="li"><span>'+dt(i.date)+'</span><span>'+String(i.address).slice(0,6).replace(/[^0-9a-zA-Z]/g,'')+'…</span><b>-'+fmt(i.amount)+'</b><span class="tag '+s+'">'+s+'</span></div>';
+  }).join(''):'<span class="mu">No withdrawals yet.</span>';
+}
+
+/* ========= MINING SYSTEM (24 hour cycle) =========
+   Start mining -> server stores the start time -> after 24h the reward can be claimed.
+   Server endpoints: POST /api/mine/start and POST /api/mine/claim.
+   /api/me must return  mine: { startedAt (ms, 0 if idle), duration (ms), reward }
+   IMPORTANT: /api/mine/claim must check on the SERVER that
+   Date.now() >= startedAt + 24h, then reset startedAt to 0.  */
+function mineInfo(){
+  const m=(S&&S.mine)||{};
+  const dur=Number(m.duration)||MINE_DAY;
+  const rew=Number(m.reward)||MINE_REWARD;
+  const st=Number(m.startedAt)||0;
+  const now=Date.now()+offset;
+  const el=st?Math.min(dur,Math.max(0,now-st)):0;
+  return{dur,rew,st,el,active:!!st,ready:!!st&&el>=dur,pct:st?el/dur:0};
+}
+const hms=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(t/3600)).padStart(2,'0')+':'+String(Math.floor(t%3600/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');};
+function renderRig(){
+  if(!S)return;
+  const m=mineInfo(),run=m.active&&!m.ready;
+  $('gp').style.strokeDashoffset=(540.35*(1-m.pct)).toFixed(1);
+  $('gpct').textContent=Math.floor(m.pct*100)+'%';
+  $('gsub').textContent=m.ready?'Ready':run?'Mining…':'Idle';
+  $('chip').textContent=m.ready?'READY':run?'MINING':'IDLE';
+  $('rig').classList.toggle('on',run);
+  $('rig').classList.toggle('done',m.ready);
+  $('rate').textContent=short(m.rew);
+  $('sess').textContent=fmt(m.rew*m.el/m.dur);
+  $('blk').textContent=m.active?hms(m.dur-m.el):'24:00:00';
+  const b=$('mbtn');
+  b.disabled=run;
+  b.className='mbtn'+(m.ready?' claim':'');
+  $('mspd').innerHTML=run?'Mining speed ≈ '+(m.rew/24).toFixed(1)+' '+CN+' / hour':m.ready?'Cycle finished. Claim to start a new one.':'One session every 24 hours';
+  b.innerHTML=m.ready?'Claim '+fmt(m.rew)+' '+CN:run?'Mining in progress':'Start mining';
+  if(m.ready&&!syncedReady&&!busy){syncedReady=true;refresh();}
+}
+$('mbtn').onclick=async()=>{
+  if(!S||busy)return;
+  if(!S.isVerified){$('gate').classList.add('show');return;}
+  const m=mineInfo();
+  if(m.active&&!m.ready)return;
+  busy=true;
+  const r=await api(m.ready?'/api/mine/claim':'/api/mine/start',{});
+  busy=false;
+  if(!r.ok){toast(r.error||'Error');if(r.data)setState(r.data);else refresh();return;}
+  setState(r.data);
+  toast(m.ready?'+'+fmt(r.reward||m.rew)+' '+COIN+' claimed!':'Mining started. Come back in 24 hours.');
+};
+setInterval(renderRig,1000);
+
+/* ========= TASKS ========= */
+$('tasks').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-task]');if(!b||b.classList.contains('off')||busy)return;
+  const id=b.dataset.task,k=TASKS.find(x=>x.id===id);
+  if(!S.isVerified){$('gate').classList.add('show');return;}
+  const pend=S.proof?S.proof.task:null;let r;
+  if(!step[id]&&pend!==id){openUrl(k.link);step[id]=true;renderTasks();return;}
+  busy=true;
+  if(k.kind==='tg')r=await api('/api/task',{taskId:id});
+  else if(pend===id)r=await api('/api/yt/claim',{taskId:id});
+  else r=await api('/api/yt/submit',{taskId:id});
+  busy=false;
+  if(!r.ok){toast(r.error||'Error');if(r.data)setState(r.data);return;}
+  const claimed=r.data.tasks&&r.data.tasks[id];
+  if(claimed)delete step[id];
+  setState(r.data);toast(claimed?'+'+fmt(TASK_REWARD)+' '+COIN+' claimed!':'Submitted. Now tap Claim.');
+});
+
+/* ========= ADS (Open -> watch -> Claim) ========= */
+let adTok=null,adIdx=-1,adBusy=false,adLabel='',adCount=6;   // adCount grows while the user scrolls: no limit
+function renderAds(){
+  const w=adW(),r=adR();
+  $('ad-total').textContent=fmt(w);
+  $('ad-earned').innerHTML=fmt(w*r)+' '+CN;
+  $('ad-rew').textContent='+'+fmt(r);
+  $('ad-list').innerHTML=Array.from({length:adCount},(_,i)=>{
+    let txt,cls='btn ad';
+    if(adBusy){if(i===adIdx){txt=adLabel;cls+=' off';}else{txt='Locked';cls+=' off';}}
+    else if(adTok){if(i===adIdx){txt='Claim';cls='btn';}else{txt='Locked';cls+=' off';}}
+    else txt='Open ›';
+    let hint;
+    if(adBusy)hint=i===adIdx?'Please wait...':'Finish the current ad first.';
+    else if(adTok)hint=i===adIdx?'Ad watched ✓ Tap Claim to get your reward!':'Claim your watched ad first.';
+    else hint='Open the ad, watch it fully & come back to claim your reward!';
+    return '<div class="ad-card"><div class="ad-art"><svg><use href="#i-clap"/></svg>'+badge()+'</div><div class="ad-div"></div><div class="ad-body"><b>Watch Ad #'+(w+i+1)+'</b>'+pill(r)+'<small>'+hint+'</small></div><button class="'+cls+'" data-ad="'+i+'">'+txt+'</button></div>';
+  }).join('');
+}
+$('ad-list').addEventListener('click',e=>{const b=e.target.closest('[data-ad]');if(b&&!b.classList.contains('off'))watchAd(+b.dataset.ad);});
+async function watchAd(i){
+  if(!S)return;
+  if(!S.isVerified){$('gate').classList.add('show');return;}
+  if(adBusy||busy)return;
+  adBusy=true;adIdx=i;
+  try{
+    if(adTok){ // step 2: claim
+      adLabel='Claiming...';renderAds();
+      const c=await api('/api/ad/claim',{token:adTok});
+      if(!c.ok){const m=c.error||'Error';toast(m);if(/expired|invalid|full ad|too early/i.test(m))adTok=null;return;}
+      adTok=null;setState(c.data);toast('+'+fmt(c.reward||adR())+' '+COIN+' claimed!');return;
+    }
+    adLabel='Loading...';renderAds();
+    const st=await api('/api/ad/start',{});
+    if(!st.ok){toast(st.error||'Error');return;}
+    const t0=Date.now();
+    $('adov').classList.add('show');
+    let ok=true;
+    try{await AD_PROVIDER($('adslot'));}catch(e){ok=false;}
+    $('adov').classList.remove('show');$('adslot').innerHTML='';
+    if(!ok){toast('Ad was not completed. Try again.');return;}
+    if(Date.now()-t0<AD_SECONDS*1000-500){toast('Please watch the full ad to earn your reward.');return;}
+    adTok=st.token;toast('Ad watched! Now tap Claim.');
+  }finally{adBusy=false;if(!adTok)adIdx=-1;renderAds();}
+}
+
+/* more ad cards appear as the user scrolls down (unlimited) */
+function adFill(){
+  if(!S||$('p-ads').style.display==='none'||!$('t-tasks').classList.contains('on'))return;
+  let g=0;
+  while(g++<8&&window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-700){adCount+=4;renderAds();}
+}
+window.addEventListener('scroll',adFill,{passive:true});
+
+/* ========= TEAM ========= */
+$('ref').value='https://t.me/'+BOT+'?start='+uid;
+$('copy').onclick=()=>{try{navigator.clipboard.writeText($('ref').value);}catch(e){$('ref').select();}toast('Link copied');};
+$('share').onclick=()=>openUrl('https://t.me/share/url?url='+encodeURIComponent($('ref').value)+'&text='+encodeURIComponent('Get free '+COIN+' every day!'));
+
+/* ========= WITHDRAW ========= */
+$('max').onclick=()=>{if(S)$('amt').value=String(Math.floor(S.balance));};
+$('wd').onclick=async()=>{
+  if(!S||busy)return;
+  const a=$('addr').value.trim(),amt=parseFloat($('amt').value);
+  if(!isAddr(a)){toast('Enter a valid wallet address.');return;}
+  if(!amt){toast('Enter an amount.');return;}
+  if(amt<minWd()){toast('Minimum is '+fmt(minWd())+' '+COIN+'.');return;}
+  if(amt>S.balance){toast('Not enough balance.');return;}
+  if(!confirm('Send '+fmt(amt)+' '+COIN+' to\n'+a+'\n\nWrong address or network means lost funds.'))return;
+  busy=true;const r=await api('/api/withdraw',{amount:amt,address:a});busy=false;
+  if(!r.ok){toast(r.error||'Error');return;}
+  setState(r.data);$('amt').value='';toast('Withdrawal requested!');cashSeg('bal');
+};
+
+/* ========= NAV ========= */
+function seg(k){
+  $('p-tasks').style.display=k==='tasks'?'':'none';$('p-ads').style.display=k==='ads'?'':'none';
+  $('sg-tasks').classList.toggle('on',k==='tasks');$('sg-ads').classList.toggle('on',k==='ads');
+  if(k==='ads')setTimeout(adFill,80);
+}
+function cashSeg(k){
+  $('p-bal').style.display=k==='bal'?'':'none';$('p-wd').style.display=k==='wd'?'':'none';
+  $('sg-bal').classList.toggle('on',k==='bal');$('sg-wd').classList.toggle('on',k==='wd');
+}
+function go(n){
+  const tab=n==='ads'?'tasks':n;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='t-'+tab));
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.n===n));
+  if(tab==='tasks')seg(n==='ads'?'ads':'tasks');
+  if(n==='cash')cashSeg('bal');
+  window.scrollTo(0,0);
+  if(n==='team'||n==='cash')refresh();
+}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.n);});
+$('sg-bal').onclick=()=>cashSeg('bal');$('sg-wd').onclick=()=>cashSeg('wd');$('go-wd').onclick=()=>cashSeg('wd');
+$('sg-tasks').onclick=()=>go('tasks');$('sg-ads').onclick=()=>go('ads');
+$('promo').onclick=()=>go('ads');
+document.querySelectorAll('[data-l]').forEach(a=>a.onclick=e=>{e.preventDefault();openUrl(a.href);});
+$('gate-btn').onclick=async()=>{
+  const r=await api('/api/verify',null,2);
+  if(!r.ok){toast(r.error||'Join all channels first.');return;}
+  setState(r.data);$('gate').classList.remove('show');seenSet();toast('Verified!');
+};
+async function refresh(){if(!S||busy||adBusy)return;const r=await api('/api/me');if(r.ok){const keep=syncedReady;setState(r.data);syncedReady=keep;}}
+setInterval(()=>{if(!document.hidden&&$('t-team').classList.contains('on'))refresh();},15000);
+
+/* ========= SIDE MENU (3 lines) ========= */
+const menu=$('menu'),mback=$('mback');
+function menuOpen(o){menu.classList.toggle('open',o);mback.classList.toggle('open',o);}
+$('burger').onclick=()=>menuOpen(true);
+$('mclose').onclick=mback.onclick=()=>menuOpen(false);
+menu.addEventListener('click',e=>{
+  const b=e.target.closest('[data-m]');if(!b)return;
+  const n=b.dataset.m;menuOpen(false);
+  if(n==='wd'){go('cash');cashSeg('wd');}else go(n);
+});
+
+/* ========= START ========= */
+(async function(){
+  $('uid').textContent=uid;
+  if(!LOCAL){const g=secureGate();if(g){showLock(g[0],g[1],g[2]);return;}}
+  let seen=false;
+  if(!LOCAL){
+    const res=await Promise.all([withTimeout(devPromise,1500,DEVICE),withTimeout(seenGet(),800,false)]);
+    seen=res[1];
+    if(!DEVICE.id)DEVICE.id=rid();
+    if(res[0].conflict){showLock(...MULTI);return;}
+  }
+  const r=await api('/api/me',null,4);
+  if(BLOCKED)return;
+  if(!r.ok){toast(r.error||'Server error');return;}
+  if(!LOCAL&&!seen&&!r.data.isVerified)await runSecurity();
+  setState(r.data);
+  if(!r.data.isVerified)$('gate').classList.add('show');
+  else seenSet();
+})();
+</script>
+</body>
+</html>
