@@ -154,6 +154,24 @@ input{user-select:text}
 #gate{position:fixed;inset:0;background:var(--lawn);display:none;flex-direction:column;justify-content:center;padding:24px;z-index:70}
 #gate.show{display:flex}
 #gate a{display:block;padding:14px;margin:8px 0;border:3px solid var(--ink);border-radius:14px;background:var(--bone);color:inherit;text-decoration:none;font-weight:800}
+
+/* withdraw confirm popup */
+#wdc{position:fixed;inset:0;background:rgba(10,24,12,.6);display:none;align-items:center;justify-content:center;padding:18px;z-index:90}
+#wdc.show{display:flex}
+.wdc-box{width:100%;max-width:420px;background:#fff;border:3px solid var(--ink);border-radius:30px;padding:22px 18px 18px;box-shadow:0 8px 0 var(--ink),0 20px 40px rgba(0,0,0,.35);text-align:center;max-height:92dvh;overflow:auto;animation:wdp .22s ease-out}
+@keyframes wdp{from{transform:translateY(30px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.wdc-ic{width:70px;height:70px;margin:0 auto 12px;border:3px solid var(--ink);border-radius:20px;background:linear-gradient(180deg,#ffd84d,#ffb000);display:grid;place-items:center;box-shadow:0 4px 0 var(--ink)}
+.wdc-ic svg{width:36px;height:36px}
+.wdc-box h3{font-family:'Bowlby One';font-weight:400;font-size:19px;line-height:1.3;margin-bottom:14px}
+.wdc-info{text-align:left;background:#f1f8e6;border:3px solid var(--ink);border-radius:20px;padding:14px}
+.wdc-info small{display:block;font-size:11px;letter-spacing:1px;color:var(--mu);font-weight:800}
+.wdc-info b{display:block;margin-top:5px;font-size:15px;word-break:break-all;user-select:text}
+.wdc-info b.big{font-family:'Bowlby One';font-weight:400;font-size:24px;word-break:normal}
+.wdc-info hr{border:0;border-top:2px dashed rgba(23,48,26,.3);margin:12px 0}
+.wdc-net{display:inline-block;margin-top:6px;background:#a9e5bd;border:2px solid var(--ink);border-radius:99px;padding:5px 14px;font-weight:800;font-size:13px}
+.wdc-box p{margin:12px 4px;font-size:13px;line-height:1.4}
+.wdc-btns{display:flex;gap:10px;margin-top:6px}
+.wdc-btns .btn{flex:1;padding:13px 6px;font-size:16px}
 </style>
 </head>
 <body>
@@ -193,6 +211,20 @@ input{user-select:text}
   </div>
   <button class="btn full" id="gate-btn">Check</button>
 </div>
+
+<div id="wdc"><div class="wdc-box">
+  <div class="wdc-ic"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5Z" fill="#17301a"/><path d="M12 2v20c4.6-1.7 8-6 8-11V5Z" fill="#ffd84d" opacity=".9"/></svg></div>
+  <h3>Please carefully confirm your withdrawal information</h3>
+  <div class="wdc-info">
+    <small>WALLET ADDRESS</small><b id="wdc-a"></b>
+    <hr>
+    <small>WITHDRAWAL AMOUNT</small><b class="big" id="wdc-m"></b>
+    <hr>
+    <small>NETWORK</small><span class="wdc-net" id="wdc-n"></span>
+  </div>
+  <p>⚠️ Wrong address or network means your funds are lost forever.</p>
+  <div class="wdc-btns"><button class="btn" id="wdc-re" style="background:#fff;text-shadow:none">Re-enter</button><button class="btn" id="wdc-ok">Confirm</button></div>
+</div></div>
 
 <!-- SIDE MENU -->
 <div id="mback"></div>
@@ -705,6 +737,19 @@ $('copy').onclick=()=>{try{navigator.clipboard.writeText($('ref').value);}catch(
 $('share').onclick=()=>openUrl('https://t.me/share/url?url='+encodeURIComponent($('ref').value)+'&text='+encodeURIComponent('Get free '+COIN+' every day!'));
 
 /* ========= WITHDRAW ========= */
+let wdcOpen=false;
+function wdConfirm(a,amt){
+  return new Promise(res=>{
+    wdcOpen=true;
+    $('wdc-a').textContent=a;
+    $('wdc-m').innerHTML=amt.toLocaleString('en-US',{maximumFractionDigits:2})+' '+CN;
+    $('wdc-n').textContent=COIN+' \u2022 '+(a.startsWith('0x')?'EVM wallet (0x)':'Solana (SPL)');
+    $('wdc').classList.add('show');
+    const done=v=>{$('wdc').classList.remove('show');wdcOpen=false;$('wdc-ok').onclick=$('wdc-re').onclick=null;res(v);};
+    $('wdc-ok').onclick=()=>done(true);
+    $('wdc-re').onclick=()=>{done(false);try{$('addr').focus();}catch(e){}};
+  });
+}
 $('max').onclick=()=>{if(S)$('amt').value=String(Math.floor(S.balance));};
 $('wd').onclick=async()=>{
   if(!S||busy)return;
@@ -713,7 +758,8 @@ $('wd').onclick=async()=>{
   if(!amt){toast('Enter an amount.');return;}
   if(amt<minWd()){toast('Minimum is '+fmt(minWd())+' '+COIN+'.');return;}
   if(amt>S.balance){toast('Not enough balance.');return;}
-  if(!confirm('Send '+fmt(amt)+' '+COIN+' to\n'+a+'\n\nWrong address or network means lost funds.'))return;
+  if(wdcOpen)return;
+  if(!(await wdConfirm(a,amt)))return;
   busy=true;const r=await api('/api/withdraw',{amount:amt,address:a});busy=false;
   if(!r.ok){toast(r.error||'Error');return;}
   setState(r.data);$('amt').value='';toast('Withdrawal requested!');cashSeg('bal');
