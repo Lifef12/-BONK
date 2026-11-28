@@ -79,10 +79,10 @@ const WELCOME_TEXT = '🐶 Welcome to <b>$BONK Free Airdrop</b>!\n\n' +
     '👥 Invite friends and get rewards\n\n' +
     '🔥 <b>Start earning free $BONK today!</b>';
 
-// ---------- WALLET ($BONK = Solana, EVM address bhi allowed) ----------
+// ---------- WALLET ($BONK = BEP20 / BSC, sirf 0x address) ----------
 const EVM_RE = /^0x[a-fA-F0-9]{40}$/;
 const SOL_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
-const isAddr = a => EVM_RE.test(a) || SOL_RE.test(a);
+const isAddr = a => EVM_RE.test(a);   // sirf BEP20 (BSC) address
 const normAddr = a => (a.startsWith('0x') ? a.toLowerCase() : a);   // Solana address case-sensitive hota hai
 
 // ---------- DATABASE (server band nahi hota, DB connect na ho to retry karta hai) ----------
@@ -801,7 +801,7 @@ app.post('/api/yt/claim', auth, wrap(ytClaim));
 app.post('/api/proof/start', auth, wrap(ytSubmit));
 app.post('/api/proof/claim', auth, wrap(ytClaim));
 
-// ---------- WITHDRAW ($BONK: Solana ya EVM wallet address) ----------
+// ---------- WITHDRAW ($BONK: BEP20 (BSC) wallet address) ----------
 const adminButtons = reqId => ({ inline_keyboard: [[{ text: '✅ Approve', callback_data: `approve_${reqId}` }, { text: '❌ Reject', callback_data: `reject_${reqId}` }]] });
 
 // Admin ko naya withdraw request: user ke total referrals + total withdrawn ke saath
@@ -825,7 +825,7 @@ app.post('/api/withdraw', auth, wrap(async (req, res) => {
     const address = String(req.body.address || '').trim();
 
     if (!u.isVerified) return res.json({ ok: false, error: 'Please verify channels first.' });
-    if (!isAddr(address)) return res.json({ ok: false, error: 'Invalid wallet address!' });
+    if (!isAddr(address)) return res.json({ ok: false, error: 'Invalid BEP20 (BSC) wallet address!' });
     if (!Number.isFinite(amt) || amt < MIN_WITHDRAW) return res.json({ ok: false, error: `Minimum withdrawal is ${fmtD(MIN_WITHDRAW)} ${COIN}!` });
 
     // Kam az kam MIN_REFS VERIFIED referrals zaroori
@@ -907,12 +907,12 @@ async function markPaid(pr, txHash) {
     // Auto payment proof: channel me username + ID + amount + address post hota hai
     const uname = paidUser && paidUser.username ? paidUser.username : 'User';
     sendMsg(PAYMENT_CHANNEL,
-        `✅ <b>New Payment Sent!</b>\n\n` +
-        `👤 User: <b>${esc(uname)}</b>\n` +
-        `🆔 ID: <code>${esc(pr.userId)}</code>\n` +
+        `🎉 <b>New Withdraw Processed ✅</b>\n\n` +
+        `👤 User: ${esc(uname)}\n` +
+        `🆔 ID : ${esc(pr.userId)}\n\n` +
         `💰 Amount: <b>${fmtD(pr.amount)} ${COIN}</b>\n` +
-        `🏦 Address: <code>${esc(pr.address)}</code>\n` +
-        (txHash ? `🧾 Hash: <code>${esc(txHash)}</code>\n` : '') +
+        `🏦 Address:\n<code>${esc(pr.address)}</code>\n` +
+        (txHash ? `\n🧾 Hash: <code>${esc(txHash)}</code>\n` : '') +
         `\n🚀 Earn free ${COIN} with @${BOT_USERNAME}`
     ).then(r => { if (!r.ok) console.log('Payment channel post failed:', r.description || ''); });
 }
