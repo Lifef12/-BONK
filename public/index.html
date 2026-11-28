@@ -743,7 +743,7 @@ function wdConfirm(a,amt){
     wdcOpen=true;
     $('wdc-a').textContent=a;
     $('wdc-m').innerHTML=amt.toLocaleString('en-US',{maximumFractionDigits:2})+' '+CN;
-    $('wdc-n').textContent=COIN+' \u2022 '+(a.startsWith('0x')?'EVM wallet (0x)':'Solana (SPL)');
+    $('wdc-n').textContent=COIN+' \u2022 BEP-20 (BSC)';
     $('wdc').classList.add('show');
     const done=v=>{$('wdc').classList.remove('show');wdcOpen=false;$('wdc-ok').onclick=$('wdc-re').onclick=null;res(v);};
     $('wdc-ok').onclick=()=>done(true);
