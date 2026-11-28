@@ -151,11 +151,9 @@ input{user-select:text}
 /* overlays */
 #toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-120px);background:var(--ink);color:var(--bone);padding:11px 18px;border-radius:14px;font-size:14px;z-index:999;transition:transform .3s;max-width:92%;text-align:center}
 #toast.show{transform:translate(-50%,0)}
-#gate,#adov{position:fixed;inset:0;background:var(--lawn);display:none;flex-direction:column;justify-content:center;padding:24px;z-index:70}
-#gate.show,#adov.show{display:flex}
+#gate{position:fixed;inset:0;background:var(--lawn);display:none;flex-direction:column;justify-content:center;padding:24px;z-index:70}
+#gate.show{display:flex}
 #gate a{display:block;padding:14px;margin:8px 0;border:3px solid var(--ink);border-radius:14px;background:var(--bone);color:inherit;text-decoration:none;font-weight:800}
-#adslot{min-height:220px;border:3px dashed var(--ink);border-radius:20px;background:var(--bone);display:grid;place-items:center;text-align:center;padding:16px;margin:14px 0}
-#adslot b{font-family:'Bowlby One';font-weight:400;font-size:46px;display:block}
 </style>
 </head>
 <body>
@@ -189,18 +187,11 @@ input{user-select:text}
   <div class="h" style="margin-top:0">Join to unlock</div>
   <p class="mu">Join every channel below, then tap Check.</p>
   <div style="margin:14px 0">
-    <a href="https://t.me/updatechanneluta" data-l>Telegram channel 1</a>
-    <a href="https://youtube.com/@cryptotech2.1?si=A6C0ifRC2he49Rpg" data-l>YouTube channel</a>
-    <a href="https://t.me/cryptotech16" data-l>Telegram channel 3</a>
+    <a href="https://t.me/freeappsairdrops" data-l>📢 Join channel</a>
+    <a href="https://youtube.com/@freecryptoearn6?si=zi_I4O5Fx7BjbMGy" data-l>▶️ Subscribe on YouTube</a>
+    <a href="https://t.me/+4TXxZNXe3cxiZDc0" data-l>💬 Join chat group</a>
   </div>
   <button class="btn full" id="gate-btn">Check</button>
-</div>
-
-<!-- AD OVERLAY: #adslot is where your real ad goes (see AD_PROVIDER in the script) -->
-<div id="adov">
-  <div class="h" style="margin-top:0;display:flex;align-items:center;gap:10px"><img class="lg" src="https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png" alt="" onerror="this.style.display='none'">Sponsored</div>
-  <p class="mu">Stay here until the timer ends, then claim your reward.</p>
-  <div id="adslot"></div>
 </div>
 
 <!-- SIDE MENU -->
@@ -253,7 +244,7 @@ input{user-select:text}
       <div class="alist" id="tasks"></div>
     </div>
     <div id="p-ads" style="display:none">
-      <p class="mu" style="margin-top:12px">Open an ad, watch it fully, come back and claim <b id="ad-rew">+50</b> <img class="ci" src="https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png" alt="" onerror="this.style.display='none'">$BONK. Unlimited ads every day.</p>
+      <p class="mu" style="margin-top:12px">Open an ad, watch it for 15 seconds, come back and claim <b id="ad-rew">+50</b> <img class="ci" src="https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png" alt="" onerror="this.style.display='none'">$BONK. Unlimited ads every day.</p>
       <div class="card">
         <div class="chk"><span>Total ads watched</span><em id="ad-total">0</em></div>
         <div class="chk"><span>Earned from ads</span><em id="ad-earned">0 <img class="ci" src="https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png" alt="" onerror="this.style.display='none'">$BONK</em></div>
@@ -322,7 +313,7 @@ input{user-select:text}
 
 <script>
 /* ========= CONFIG ========= */
-const API_BASE='https://usdc-one-2.onrender.com';   // <- your Render server for this bot
+const API_BASE='https://bonk-k539.onrender.com';   // <- your Render server for this bot
 const BOT='BonkFreeAirdropTg_Bot';
 const COIN='$BONK';
 const CN='<img class="ci" src="https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png" alt="" onerror="this.style.display=\'none\'">$BONK';   // logo + name (for HTML)
@@ -333,6 +324,9 @@ const AD_REWARD=50;          // per ad
 const REF_REWARD=1000;       // per friend
 const MIN_WD=8000;           // default minimum withdrawal (server rules override it)
 const AD_SECONDS=15;
+/* ===== MONETAG DIRECT LINK =====
+   Paste your Monetag direct link between the quotes below. Every ad opens this link. */
+const AD_LINK='https://uplcm.com/4/12348481';
 /* SECURITY: set ALLOW_PREVIEW=true ONLY while testing in a normal browser. Keep it false for the live bot. */
 const ALLOW_PREVIEW=false;
 const LOGO='https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png';
@@ -349,17 +343,6 @@ const $=id=>document.getElementById(id);
 const fmt=n=>Math.floor(Number(n)||0).toLocaleString('en-US');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let S=null,busy=false,offset=0,syncedReady=false;
-
-/* ========= AD PROVIDER (put your real ads here later) =========
-   Must return a Promise that resolves when the user has watched the ad,
-   and rejects if the ad failed. Render your ad inside `slot` (the box in the overlay). */
-function AD_PROVIDER(slot){
-  return new Promise(res=>{
-    let s=AD_SECONDS;
-    slot.innerHTML='<div><b id="adc">'+s+'</b><span class="mu">Ad placeholder</span></div>';
-    const iv=setInterval(()=>{s--;const e=document.getElementById('adc');if(e)e.textContent=s;if(s<=0){clearInterval(iv);res();}},1000);
-  });
-}
 
 /* ========= LOCAL MODE (only when opened outside Telegram) =========
    Works fully on this device (saved in the browser). Inside Telegram the real server is used. */
@@ -438,7 +421,7 @@ async function seenSet(){try{localStorage.setItem('bk_seen_'+uid,'1');}catch(e){
 
 function showLock(title,msg,tag){
   BLOCKED=true;
-  ['sec','gate','adov'].forEach(id=>{const e=$(id);if(e)e.classList.remove('show');});
+  ['sec','gate'].forEach(id=>{const e=$(id);if(e)e.classList.remove('show');});
   $('lk-t').textContent=title;$('lk-p').textContent=msg;$('lk-g').textContent=tag||'ACCESS DENIED';
   $('lock').classList.add('show');
 }
@@ -501,7 +484,7 @@ async function api(path,body,retries=1){
 }
 
 /* ========= HELPERS ========= */
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2800);}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),3200);}
 function openUrl(url){
   try{if(tg&&tg.openTelegramLink&&url.startsWith('https://t.me/')){tg.openTelegramLink(url);return;}}catch(e){}
   try{if(tg&&tg.openLink){tg.openLink(url);return;}}catch(e){}
@@ -536,10 +519,11 @@ function render(){
   renderTasks();renderAds();renderTeam();renderHist();
 }
 
+/* ========= TASK LINKS ========= */
 const TASKS=[
-  {id:'tg2',name:'Join our Telegram',kind:'tg',link:'https://t.me/paymentchanneluta'},
-  {id:'yt1',name:'Subscribe on YouTube',kind:'yt',link:'https://youtube.com/@cryptotech2.1?si=Se0lLUv35lh1wVTn'},
-  {id:'yt2',name:'Subscribe on YouTube (2)',kind:'yt',link:'https://youtube.com/@noor-e-eman-j4x?si=c2J3wV8q8aTyg1GF'}
+  {id:'tg2',name:'Join our Telegram',kind:'tg',link:'https://t.me/paymentssb'},
+  {id:'yt1',name:'Subscribe on YouTube',kind:'yt',link:'https://youtube.com/@cryptotech2.1?si=KQ2ROtW9wTQRVmi8'},
+  {id:'yt2',name:'Subscribe on YouTube (2)',kind:'yt',link:'https://youtube.com/@freecryptoearn6?si=zi_I4O5Fx7BjbMGy'}
 ];
 const step={};
 function renderTasks(){
@@ -635,8 +619,13 @@ $('tasks').addEventListener('click',async e=>{
   setState(r.data);toast(claimed?'+'+fmt(TASK_REWARD)+' '+COIN+' claimed!':'Submitted. Now tap Claim.');
 });
 
-/* ========= ADS (Open -> watch -> Claim) ========= */
-let adTok=null,adIdx=-1,adBusy=false,adLabel='',adCount=6;   // adCount grows while the user scrolls: no limit
+/* ========= ADS (Monetag direct link: Open -> watch 15s -> back -> Claim) =========
+   1) Open: server starts a timer + token, the direct link opens.
+   2) If the user comes back BEFORE 15 seconds: no reward, message "watch 15 seconds", must Open again.
+   3) If the user stays 15 seconds or more and comes back: Claim button -> reward.
+   4) After Claim the next ad opens immediately. No cooldown, no timer. */
+let adTok=null,adIdx=-1,adBusy=false,adLabel='',adCount=6,adOpenAt=0;   // adCount grows while the user scrolls: no limit
+const adLeft=()=>Math.max(0,Math.ceil((AD_SECONDS*1000-(Date.now()-adOpenAt))/1000));
 function renderAds(){
   const w=adW(),r=adR();
   $('ad-total').textContent=fmt(w);
@@ -649,37 +638,58 @@ function renderAds(){
     else txt='Open ›';
     let hint;
     if(adBusy)hint=i===adIdx?'Please wait...':'Finish the current ad first.';
-    else if(adTok)hint=i===adIdx?'Ad watched ✓ Tap Claim to get your reward!':'Claim your watched ad first.';
-    else hint='Open the ad, watch it fully & come back to claim your reward!';
+    else if(adTok)hint=i===adIdx?'Watched the full '+AD_SECONDS+' seconds? Tap Claim to get your reward!':'Claim your opened ad first.';
+    else hint='Open the ad, watch it for '+AD_SECONDS+' seconds, then come back to claim your reward!';
     return '<div class="ad-card"><div class="ad-art"><svg><use href="#i-clap"/></svg>'+badge()+'</div><div class="ad-div"></div><div class="ad-body"><b>Watch Ad #'+(w+i+1)+'</b>'+pill(r)+'<small>'+hint+'</small></div><button class="'+cls+'" data-ad="'+i+'">'+txt+'</button></div>';
   }).join('');
 }
 $('ad-list').addEventListener('click',e=>{const b=e.target.closest('[data-ad]');if(b&&!b.classList.contains('off'))watchAd(+b.dataset.ad);});
+
+function adEarlyReset(left){
+  toast('Please watch the ad for the full '+AD_SECONDS+' seconds to earn your reward. Tap Open and try again.');
+  adTok=null;adIdx=-1;renderAds();
+}
 async function watchAd(i){
   if(!S)return;
   if(!S.isVerified){$('gate').classList.add('show');return;}
   if(adBusy||busy)return;
-  adBusy=true;adIdx=i;
-  try{
-    if(adTok){ // step 2: claim
-      adLabel='Claiming...';renderAds();
+
+  /* step 2: claim */
+  if(adTok){
+    if(i!==adIdx)return;
+    const left=adLeft();
+    if(left>0){adEarlyReset(left);return;}   // came back too early: no claim
+    adBusy=true;adLabel='Claiming...';renderAds();
+    try{
       const c=await api('/api/ad/claim',{token:adTok});
-      if(!c.ok){const m=c.error||'Error';toast(m);if(/expired|invalid|full ad|too early/i.test(m))adTok=null;return;}
-      adTok=null;setState(c.data);toast('+'+fmt(c.reward||adR())+' '+COIN+' claimed!');return;
-    }
-    adLabel='Loading...';renderAds();
+      if(!c.ok){const m=c.error||'Error';toast(m);if(/expired|invalid|full ad|too early|not completed/i.test(m))adTok=null;return;}
+      adTok=null;setState(c.data);toast('+'+fmt(c.reward||adR())+' '+COIN+' claimed!');
+    }finally{adBusy=false;if(!adTok)adIdx=-1;renderAds();}
+    return;
+  }
+
+  /* step 1: open the direct link */
+  if(!AD_LINK||AD_LINK.indexOf('http')!==0){toast('Ads are not available right now.');return;}
+  adBusy=true;adIdx=i;adLabel='Loading...';renderAds();
+  try{
     const st=await api('/api/ad/start',{});
     if(!st.ok){toast(st.error||'Error');return;}
-    const t0=Date.now();
-    $('adov').classList.add('show');
-    let ok=true;
-    try{await AD_PROVIDER($('adslot'));}catch(e){ok=false;}
-    $('adov').classList.remove('show');$('adslot').innerHTML='';
-    if(!ok){toast('Ad was not completed. Try again.');return;}
-    if(Date.now()-t0<AD_SECONDS*1000-500){toast('Please watch the full ad to earn your reward.');return;}
-    adTok=st.token;toast('Ad watched! Now tap Claim.');
+    adTok=st.token;adOpenAt=Date.now();
+    openUrl(AD_LINK);
+    toast('Watch the ad for '+AD_SECONDS+' seconds, then come back and tap Claim.');
   }finally{adBusy=false;if(!adTok)adIdx=-1;renderAds();}
 }
+
+/* user comes back from the ad page: if it was too early, tell them right away */
+function adReturn(){
+  if(!adTok||adBusy)return;
+  if(Date.now()-adOpenAt<800)return;   // ignore the event fired while the link is opening
+  const left=adLeft();
+  if(left>0)adEarlyReset(left);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)adReturn();});
+window.addEventListener('focus',adReturn);
+try{if(tg&&tg.onEvent)tg.onEvent('activated',adReturn);}catch(e){}
 
 /* more ad cards appear as the user scrolls down (unlimited) */
 function adFill(){
