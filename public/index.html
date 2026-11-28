@@ -328,7 +328,7 @@ input{user-select:text}
       <div class="card">
         <div class="mu" id="wnote">Minimum 8,000 <img class="ci" src="https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png" alt="" onerror="this.style.display='none'">$BONK</div>
         <div class="mx"><input class="inp" id="amt" type="number" inputmode="decimal" placeholder="Amount"><button class="btn" id="max" style="margin-top:10px">Max</button></div>
-        <input class="inp" id="addr" placeholder="Wallet address" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <input class="inp" id="addr" placeholder="$BONK BEP20 (BSC)" autocomplete="off" autocapitalize="off" spellcheck="false">
         <button class="btn full" id="wd">Request withdrawal</button>
       </div>
     </div>
@@ -527,7 +527,7 @@ const dt=d=>{const x=new Date(d);return d&&!isNaN(x)?x.toLocaleDateString():'-';
 const minWd=()=>(S&&S.rules&&+S.rules.minWithdraw)||MIN_WD;
 const adW=()=>(S&&S.ads&&+S.ads.watched)||0;
 const adR=()=>(S&&S.ads&&+S.ads.reward)||AD_REWARD;
-const isAddr=a=>/^0x[a-fA-F0-9]{40}$/.test(a)||/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a);   // EVM or Solana
+const isAddr=a=>/^0x[a-fA-F0-9]{40}$/.test(a);   // BEP20 (BSC) address only
 function setState(d){S=d;if(d.serverTime)offset=d.serverTime-Date.now();syncedReady=false;render();}
 
 /* ========= RENDER ========= */
@@ -754,7 +754,7 @@ $('max').onclick=()=>{if(S)$('amt').value=String(Math.floor(S.balance));};
 $('wd').onclick=async()=>{
   if(!S||busy)return;
   const a=$('addr').value.trim(),amt=parseFloat($('amt').value);
-  if(!isAddr(a)){toast('Enter a valid wallet address.');return;}
+  if(!isAddr(a)){toast('Enter a valid BEP20 (BSC) address starting with 0x.');return;}
   if(!amt){toast('Enter an amount.');return;}
   if(amt<minWd()){toast('Minimum is '+fmt(minWd())+' '+COIN+'.');return;}
   if(amt>S.balance){toast('Not enough balance.');return;}
