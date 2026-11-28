@@ -52,17 +52,17 @@ const BOT_USERNAME = 'BonkFreeAirdropTg_Bot';
 const YT_CLAIM_DELAY = 10 * 1000;
 
 // ---------- CHANNELS ----------
-const CHANNEL_UPDATES = { id: '@updatechanneluta', name: 'Official Updates Channel', url: 'https://t.me/updatechanneluta' };
-const CHANNEL_PAYOUTS = { id: '@cryptotech16', name: 'Official Payouts Channel', url: 'https://t.me/cryptotech16' };
+const CHANNEL_UPDATES = { id: '@freeappsairdrops', name: 'Official Updates Channel', url: 'https://t.me/freeappsairdrops' };
+const CHANNEL_PAYOUTS = { id: '@paymentssb', name: 'Official Payouts Channel', url: 'https://t.me/paymentssb' };
 
 // Verification ke liye channels (app khulne par dono join hone zaroori)
 const VERIFY_CHANNELS = [CHANNEL_UPDATES, CHANNEL_PAYOUTS];
 
-// Telegram task (auto verify). Bot ko @paymentchanneluta me admin banana zaroori hai.
-const TASK_CHANNEL = { id: '@paymentchanneluta', name: 'Telegram Task Channel' };
+// Telegram task (auto verify). Bot ko @paymentssb me admin banana zaroori hai.
+const TASK_CHANNEL = { id: '@paymentssb', name: 'Telegram Task Channel' };
 
 // Payment proof channel: har paid withdraw yahan auto post hota hai.
-const PAYMENT_CHANNEL = '@cryptotech16';
+const PAYMENT_CHANNEL = '@paymentssb';
 
 // YouTube tasks (Open -> Submit -> Claim)
 const YT_TASKS = ['yt1', 'yt2'];
@@ -72,12 +72,12 @@ const WELCOME_IMG = process.env.WELCOME_IMG !== undefined
     ? process.env.WELCOME_IMG
     : 'https://i.ibb.co/Dfsj9fX5/file-00000000e24081f49f181862bb271aae.png';
 
-const WELCOME_TEXT = 'Hello, welcome to <b>$BONK Free Airdrop</b>! 🐶 Get ready for an exciting earning experience!\n\n' +
-    '⛏ Start mining and claim <b>1,000 $BONK</b> every 24 hours\n' +
-    '✅ Complete tasks: <b>500 $BONK</b> each\n' +
-    '📺 Watch ads: <b>50 $BONK</b> per ad\n' +
-    '👥 Invite friends: <b>1,000 $BONK</b> per friend\n\n' +
-    '🔥 <b>Let\'s earn free $BONK!</b>';
+const WELCOME_TEXT = '🐶 Welcome to <b>$BONK Free Airdrop</b>!\n\n' +
+    '⛏ Mine $BONK daily\n' +
+    '✅ Complete simple tasks\n' +
+    '📺 Watch ads and earn\n' +
+    '👥 Invite friends and get rewards\n\n' +
+    '🔥 <b>Start earning free $BONK today!</b>';
 
 // ---------- WALLET ($BONK = Solana, EVM address bhi allowed) ----------
 const EVM_RE = /^0x[a-fA-F0-9]{40}$/;
