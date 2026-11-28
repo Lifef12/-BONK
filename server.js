@@ -30,12 +30,12 @@ const fromMicro = m => Math.round(Number(m) || 0) / U;
 const fmtD = m => (Number(m) / U).toLocaleString('en-US', { maximumFractionDigits: 2 });   // display (commas)
 
 // ---------- REWARDS (frontend ke constants se match hona zaroori) ----------
-const MINE_REWARD = 1000 * U;                 // Mining: 1,000 $BONK per 24 hours
+let MINE_REWARD = 1000 * U;                 // Mining: 1,000 $BONK per 24 hours
 const MINE_DURATION_MS = 24 * 3600 * 1000;    // claim 24 ghante baad
-const TASK_REWARD = 500 * U;                  // Task: 500 $BONK each
-const REF_BONUS = 1000 * U;                   // Referral: 1,000 $BONK per friend
-const AD_REWARD = 50 * U;                     // Ads: 50 $BONK per ad
-const MIN_WITHDRAW = 8000 * U;                // Minimum withdraw: 8,000 $BONK
+let TASK_REWARD = 500 * U;                  // Task: 500 $BONK each
+let REF_BONUS = 1000 * U;                   // Referral: 1,000 $BONK per friend
+let AD_REWARD = 50 * U;                     // Ads: 50 $BONK per ad
+let MIN_WITHDRAW = 8000 * U;                // Minimum withdraw: 8,000 $BONK
 const MIN_REFS = 4;                           // withdraw ke liye kam az kam itne VERIFIED referrals
 const MIN_ADS = 4;                            // withdraw ke liye kam az kam itne Watch-Ads (claimed)
 
@@ -162,6 +162,33 @@ const PendingClaim = mongoose.model('PendingClaim', new mongoose.Schema({
     task: { type: String, required: true },
     createdAt: { type: Number, default: Date.now }
 }));
+
+// ---------- REWARD SETTINGS (admin panel se badalte hain, deploy ki zaroorat nahi) ----------
+// DB me ek document: key='rewards'. Server start par aur har 60 second baad load hota hai.
+const Setting = mongoose.model('Setting', new mongoose.Schema({
+    key: { type: String, required: true, unique: true },
+    val: { type: Object, default: {} }
+}, { minimize: false }));
+
+const getCfg = () => ({
+    mine: MINE_REWARD / U, task: TASK_REWARD / U, ref: REF_BONUS / U, ad: AD_REWARD / U, minWd: MIN_WITHDRAW / U
+});
+function applyCfg(c) {
+    const ok = v => v !== '' && v !== null && v !== undefined && Number.isFinite(Number(v)) && Number(v) >= 0 && Number(v) <= 1e9;
+    if (ok(c.mine)) MINE_REWARD = toMicro(c.mine);
+    if (ok(c.task)) TASK_REWARD = toMicro(c.task);
+    if (ok(c.ref)) REF_BONUS = toMicro(c.ref);
+    if (ok(c.ad)) AD_REWARD = toMicro(c.ad);
+    if (ok(c.minWd) && Number(c.minWd) > 0) MIN_WITHDRAW = toMicro(c.minWd);
+}
+async function loadCfg() {
+    try {
+        const d = await Setting.findOne({ key: 'rewards' }).lean();
+        if (d && d.val) applyCfg(d.val);
+    } catch (e) { console.log('Settings load error:', e.message); }
+}
+mongoose.connection.on('open', loadCfg);
+setInterval(() => { if (dbReady()) loadCfg(); }, 60000).unref();
 
 // ---------- MULTIPLE ACCOUNT DETECTION (1 device = 1 account) ----------
 const DEVICE_LOCK = true;   // false = detection band
@@ -427,6 +454,7 @@ function publicUser(u, pending) {
         serverTime: Date.now(),
         isVerified: u.isVerified,
         rules: { minWithdraw: fromMicro(MIN_WITHDRAW), minRefs: MIN_REFS, minAds: MIN_ADS },
+        rewards: { mine: fromMicro(MINE_REWARD), task: fromMicro(TASK_REWARD), ref: fromMicro(REF_BONUS), ad: fromMicro(AD_REWARD) },
         tasks: {
             tg2: !!(u.tasks && u.tasks.tg2),
             yt1: !!(u.tasks && u.tasks.yt1),
@@ -1203,6 +1231,7 @@ app.get('/admin/dashboard', checkAdmin, wrap(async (req, res) => {
         userBox = '<p style="color:#ef4444">User not found!</p>';
     }
 
+    const cfg = getCfg();
     const payInfo = 'Withdrawals: <b>Manual</b> (pehle payment bhejo, phir Approve dabao)';
 
     res.send(`<!DOCTYPE html><html><head><title>$BONK Airdrop Admin</title><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1239,6 +1268,14 @@ table{width:100%;border-collapse:collapse}th,td{padding:8px;text-align:left;bord
 <p style="font-size:11px;color:#7e8ba3;margin-top:8px">"Other" hisaab se nikala gaya hai (balance + paid + pending - baaki rewards): isme admin ke add/cut shamil hain.</p></div>
 <div class="card"><h3>⏳ Pending Withdrawal Requests</h3>${pending.length ? `<table><tr><th>User ID</th><th>Amount</th><th>Verified Refs</th><th>Ads</th><th>Total Withdrawn (paid #)</th><th>Wallet</th><th>Action</th></tr>${reqRows}</table>` : '<p style="color:#7e8ba3;font-size:12px">No pending requests.</p>'}</div>
 <div class="card"><h3>🔍 Search & Manage User</h3><form method="GET" class="row"><input name="search" placeholder="Telegram ID or @username" value="${esc(q)}"><button class="b">Search</button></form>${userBox}</div>
+<div class="card"><h3>⚙️ Reward Settings</h3><p style="font-size:12px;color:#7e8ba3;margin-bottom:10px">Yahan se reward badlo. Save karte hi sab users ke liye foran lagu ho jata hai, deploy ki zaroorat nahi. (${COIN} me likho)</p>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div><small style="color:#7e8ba3">⛏ Mining (per 24h)</small><input type="number" step="any" min="0" id="c-mine" value="${cfg.mine}"></div>
+<div><small style="color:#7e8ba3">✅ Task reward (each)</small><input type="number" step="any" min="0" id="c-task" value="${cfg.task}"></div>
+<div><small style="color:#7e8ba3">👥 Referral reward</small><input type="number" step="any" min="0" id="c-ref" value="${cfg.ref}"></div>
+<div><small style="color:#7e8ba3">🎬 Ad reward (each)</small><input type="number" step="any" min="0" id="c-ad" value="${cfg.ad}"></div>
+<div style="grid-column:1/3"><small style="color:#7e8ba3">💸 Minimum withdraw</small><input type="number" step="any" min="1" id="c-min" value="${cfg.minWd}"></div></div>
+<button class="b g" style="width:100%;margin-top:12px" data-act="cfg">Save Rewards</button></div>
 <div class="card"><h3>🛠 Referral Repair</h3><p style="font-size:12px;color:#7e8ba3;margin-bottom:10px">Missed referrals (user verified but referrer got no bonus) ko ek click me theek karo.</p><button class="b g" style="width:100%" data-act="rep">Repair All Referrals</button></div>
 <div class="card"><h3>📢 Broadcast</h3><textarea id="bc" rows="3" placeholder="Message to all users..."></textarea><button class="b" style="margin-top:10px;width:100%" data-act="bc">Send Broadcast</button></div>
 <script>
@@ -1249,6 +1286,7 @@ else if(a==='bal'){const amount=document.getElementById('amt').value;if(!amount)
 else if(a==='ban')d=await post('/admin/ban',{userId:b.dataset.uid,action:b.dataset.do});
 else if(a==='dev'){if(!confirm('Reset device lock for this user?'))return;d=await post('/admin/resetdevice',{userId:b.dataset.uid})}
 else if(a==='wal'){if(!confirm('Unlink wallet for this user?'))return;d=await post('/admin/resetwallet',{userId:b.dataset.uid})}
+else if(a==='cfg'){if(!confirm('Save new rewards for all users?'))return;const g=i=>document.getElementById(i).value;d=await post('/admin/settings',{mine:g('c-mine'),task:g('c-task'),ref:g('c-ref'),ad:g('c-ad'),minWd:g('c-min')})}
 else if(a==='rep'){if(!confirm('Repair all missed referrals?'))return;d=await post('/admin/repairrefs',{})}
 else if(a==='cref'){d=await post('/admin/creditref',{userId:b.dataset.uid})}
 else if(a==='allowdev'){if(!confirm('Allow this user (skip fingerprint/IP matching)?'))return;d=await post('/admin/allowdevice',{userId:b.dataset.uid})}
@@ -1256,6 +1294,23 @@ else if(a==='msg'){const message=document.getElementById('smsg').value;if(!messa
 else if(a==='bc'){const message=document.getElementById('bc').value;if(!message)return;if(!confirm('Send to all users?'))return;d=await post('/admin/broadcast',{message})}
 if(a!=='msg'&&a!=='bc')location.reload()});
 </script></body></html>`);
+}));
+
+app.post('/admin/settings', checkAdmin, wrap(async (req, res) => {
+    const next = {};
+    for (const k of ['mine', 'task', 'ref', 'ad', 'minWd']) {
+        const raw = req.body[k];
+        const v = Number(raw);
+        if (raw === undefined || String(raw).trim() === '' || !Number.isFinite(v) || v < 0 || v > 1e9) {
+            return res.json({ ok: false, message: 'Invalid value for ' + k });
+        }
+        next[k] = v;
+    }
+    if (next.minWd <= 0) return res.json({ ok: false, message: 'Minimum withdraw must be greater than 0' });
+    applyCfg(next);
+    await Setting.updateOne({ key: 'rewards' }, { $set: { val: next } }, { upsert: true });
+    console.log('⚙️ Rewards updated by admin:', JSON.stringify(next));
+    res.json({ ok: true, message: 'Rewards updated. Live now for all users.' });
 }));
 
 app.post('/admin/action', checkAdmin, wrap(async (req, res) => {
