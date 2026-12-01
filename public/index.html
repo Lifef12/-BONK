@@ -203,11 +203,11 @@ input{user-select:text}
 <div id="lock"><div class="lk"><div class="lki">⛔</div><h2 id="lk-t">Access denied</h2><p id="lk-p"></p><span id="lk-g">ACCESS DENIED</span></div></div>
 <div id="gate">
   <div class="h" style="margin-top:0">Join to unlock</div>
-  <p class="mu">Join every channel below, then tap Check.</p>
+  <p class="mu">Join both channels below, then tap Check.</p>
   <div style="margin:14px 0">
-    <a href="https://t.me/freeappsairdrops" data-l>📢 Join channel</a>
-    <a href="https://youtube.com/@freecryptoearn6?si=zi_I4O5Fx7BjbMGy" data-l>▶️ Subscribe on YouTube</a>
-    <a href="https://t.me/+4TXxZNXe3cxiZDc0" data-l>💬 Join chat group</a>
+    <a href="https://t.me/freeappsairdrops" data-l>📢 Join Official Updates Channel</a>
+    <a href="https://t.me/paymentssb" data-l>💸 Join Official Payouts Channel</a>
+    <a href="https://youtube.com/@freecryptoearn6?si=zi_I4O5Fx7BjbMGy" data-l>▶️ YouTube (optional)</a>
   </div>
   <button class="btn full" id="gate-btn">Check</button>
 </div>
@@ -792,7 +792,7 @@ $('promo').onclick=()=>go('ads');
 document.querySelectorAll('[data-l]').forEach(a=>a.onclick=e=>{e.preventDefault();openUrl(a.href);});
 $('gate-btn').onclick=async()=>{
   const r=await api('/api/verify',null,2);
-  if(!r.ok){toast(r.error||'Join all channels first.');return;}
+  if(!r.ok){toast(r.missing&&r.missing.length?'Please join: '+r.missing.join(', '):(r.error||'Join all channels first.'));return;}
   setState(r.data);$('gate').classList.remove('show');seenSet();toast('Verified!');
 };
 async function refresh(){if(!S||busy||adBusy)return;const r=await api('/api/me');if(r.ok){const keep=syncedReady;setState(r.data);syncedReady=keep;}}
